@@ -1,16 +1,16 @@
 
-name: TurboWarp APK Builder
+name: TurboWarp SB3 to APK
 
 on:
   workflow_dispatch:
     inputs:
       filename:
-        description: HTML filename in incoming/
+        description: SB3 filename inside incoming/
         required: true
-        default: game.html
+        default: game.sb3
   push:
     paths:
-      - 'incoming/*.html'
+      - 'incoming/*.sb3'
 
 permissions:
   contents: read
@@ -23,21 +23,66 @@ jobs:
       - name: Get project
         uses: actions/checkout@v4
 
-      - name: Find HTML project
-        shell: bash
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install TurboWarp Packager
+        run: npm install --no-save --package-lock=false @turbowarp/packager@3.14.0
+
+      - name: Find SB3 project
+        id: project
+        env:
+          INPUT_FILENAME: ${{ inputs.filename }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
-          FILE="incoming/${{ inputs.filename }}"
-          if [ "${{ github.event_name }}" = "push" ]; then
-            FILE=$(find incoming -maxdepth 1 -name '*.html' | head -n 1)
+          if [ "$EVENT_NAME" = "push" ]; then
+            FILE=$(find incoming -maxdepth 1 -name '*.sb3' -print -quit)
+          else
+            FILE="incoming/$INPUT_FILENAME"
           fi
 
           if [ -z "$FILE" ] || [ ! -f "$FILE" ]; then
-            echo "No HTML project found."
+            echo "No SB3 project found."
             exit 1
           fi
 
-          mkdir -p app/src/main/assets
-          cp "$FILE" app/src/main/assets/index.html
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+
+      - name: Convert SB3 to HTML
+        env:
+          SB3_PATH: ${{ steps.project.outputs.file }}
+        run: |
+          node <<'EOF'
+          const fs = require("fs");
+          const Packager = require("@turbowarp/packager");
+
+          (async () => {
+            const projectData = fs.readFileSync(process.env.SB3_PATH);
+            const loadedProject = await Packager.loadProject(projectData);
+
+            const packager = new Packager.Packager();
+            packager.project = loadedProject;
+
+            const result = await packager.package();
+
+            if (result.type !== "text/html") {
+              throw new Error("TurboWarp did not produce an HTML project.");
+            }
+
+            fs.mkdirSync("app/src/main/assets", { recursive: true });
+            fs.writeFileSync(
+              "app/src/main/assets/index.html",
+              Buffer.from(result.data)
+            );
+
+            console.log("TurboWarp project packaged successfully.");
+          })().catch(error => {
+            console.error(error);
+            process.exit(1);
+          });
+          EOF
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -54,7 +99,6 @@ jobs:
           gradle-version: '8.9'
 
       - name: Create Android application
-        shell: bash
         run: |
           mkdir -p app/src/main/java/com/turbowarp/converter
 
