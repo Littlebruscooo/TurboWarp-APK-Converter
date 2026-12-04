@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TurboWarp APK Converter</title>
+<style>
+:root{color-scheme:dark;--bg:#100d18;--panel:#1b1627;--panel2:#241d34;--line:#3a2d50;--text:#f5efff;--muted:#b8a9cb;--purple:#a879f5;--purple2:#7543c5;--green:#74dfad;--red:#ff8d9b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#39205b 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:940px;margin:0 auto;padding:34px 20px 60px}.top{display:flex;align-items:center;gap:14px;margin-bottom:28px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#b58aff,#7040b8);display:grid;place-items:center;font-size:25px;box-shadow:0 8px 30px #0005}.top h1{font-size:23px;line-height:1.2;margin:0}.top p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.panel{background:linear-gradient(180deg,#211a30,#191422);border:1px solid var(--line);border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 12px 35px #0002}.panel h2{font-size:17px;margin:0 0 5px}.hint{color:var(--muted);font-size:13px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:7px}.field label,.label{font-size:13px;color:#e3d7f2;font-weight:650}.field input,.field select{width:100%;background:#100d18;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;outline:none}.field input:focus,.field select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a879f522}
+.drop{border:1.5px dashed #765a9d;border-radius:14px;padding:26px 16px;text-align:center;background:#171122;cursor:pointer;transition:.15s}.drop:hover,.drop.over{border-color:var(--purple);background:#241a35}.drop .big{font-size:30px}.drop strong{display:block;margin:5px 0}.drop small{color:var(--muted)}.fileline{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#15101f}.fileline .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.fileline small{color:var(--muted)}button{font:inherit;cursor:pointer;border:0}.remove{color:#ffabb4;background:#42212d;border-radius:8px;padding:5px 9px}.secondary{background:#302440;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 12px}.primary{width:100%;background:linear-gradient(100deg,#8c56dc,#7041b9);color:white;border-radius:12px;padding:14px 18px;font-weight:750;font-size:16px;box-shadow:0 8px 24px #6031a344}.primary:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row.between{justify-content:space-between}.pill{font-size:11px;padding:3px 8px;border-radius:99px;background:#302440;color:#d9c4f5}.ext-list{display:grid;gap:8px;margin-top:12px}.empty{padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);text-align:center;font-size:13px}.urlrow{display:flex;gap:8px;margin-top:12px}.urlrow input{flex:1;min-width:0;background:#100d18;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px}.check{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:13px;margin-top:14px}.check input{margin-top:4px;accent-color:var(--purple)}.notice{border:1px solid #66502f;background:#2c2115;color:#f0d6a6;border-radius:11px;padding:12px 14px;font-size:13px;margin-top:14px}.status{display:none;border-radius:10px;padding:12px 14px;margin-top:14px;font-size:13px}.status.show{display:block}.status.info{background:#25203a;border:1px solid #59467a}.status.error{background:#3a2029;border:1px solid #854353;color:#ffc1c8}.status.ok{background:#173126;border:1px solid #35694f;color:#b9f3d2}.footer{text-align:center;color:#857795;font-size:12px;margin-top:24px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:17px}.wrap{padding:24px 14px 45px}.top h1{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">📱</div>
+    <div><h1>TurboWarp APK Converter</h1><p>Package TurboWarp projects as Android apps</p></div>
+    <span class="pill" style="margin-left:auto">BETA</span>
+  </header>
+
+  <section class="panel">
+    <h2>1. Choose your project</h2>
+    <p class="hint">Upload an exported TurboWarp HTML file or a Scratch/TurboWarp .sb3 project.</p>
+    <input id="project" type="file" accept=".html,.htm,.sb3,text/html,application/octet-stream" hidden>
+    <div class="drop" id="projectDrop" tabindex="0" role="button" aria-label="Choose project file">
+      <div class="big">📂</div><strong>Drop your project here or click to browse</strong>
+      <small>Supported formats: .html, .htm, .sb3</small>
+    </div>
+    <div id="projectInfo"></div>
+  </section>
+
+  <section class="panel">
+    <h2>2. App details</h2>
+    <p class="hint">These details will appear in the Android app package.</p>
+    <div class="grid">
+      <div class="field"><label for="appName">App name</label><input id="appName" maxlength="40" value="My TurboWarp Game" placeholder="My Game"></div>
+      <div class="field"><label for="packageId">Package identifier</label><input id="packageId" value="com.example.turbowarpgame" maxlength="120" placeholder="com.example.mygame"></div>
+      <div class="field"><label for="orientation">Screen orientation</label><select id="orientation"><option value="landscape">Landscape</option><option value="portrait">Portrait</option><option value="sensor">Follow device</option></select></div>
+      <div class="field"><label for="fullscreen">Display mode</label><select id="fullscreen"><option value="immersive">Fullscreen (immersive)</option><option value="normal">Normal app window</option></select></div>
+      <div class="field"><label for="appIcon">App icon (optional)</label><input id="appIcon" type="file" accept="image/png,image/jpeg,image/webp"></div>
+    </div>
+    <div id="iconInfo" class="hint" style="margin:7px 0 0"></div>
+  </section>
+
+  <section class="panel">
+    <div class="row between"><div><h2>3. Custom TurboWarp extensions</h2><p class="hint" style="margin:4px 0 0">Add JavaScript extensions your project needs.</p></div><span class="pill">Multiple supported</span></div>
+    <input id="extensions" type="file" accept=".js,text/javascript,application/javascript" multiple hidden>
+    <div class="drop" id="extensionDrop" tabindex="0" role="button" aria-label="Add extension files">
+      <div class="big">🧩</div><strong>Add extension .js files</strong><small>Choose one or several custom extension files</small>
+    </div>
+    <div class="urlrow"><input id="extensionUrl" type="url" placeholder="Or paste a public HTTPS extension URL"><button class="secondary" id="addUrl">Add URL</button></div>
+    <div class="ext-list" id="extensionList"><div class="empty">No custom extensions added yet.</div></div>
+    <label class="check"><input id="allowNetwork" type="checkbox" checked><span>Allow the Android app to access the internet. Some extensions need network access; offline use may still work for projects that don't need it.</span></label>
+    <div class="notice">Compatibility note: custom extensions are not all interchangeable with browser-based projects. Extensions that depend on unsupported browser APIs, permissions, or external services may need changes. Only add extension code you trust.</div>
+  </section>
+
+  <section class="panel">
+    <h2>4. Build your APK</h2>
+    <p class="hint">Your selected files and settings will be sent to the build service when it is connected.</p>
+    <button class="primary" id="build" disabled>⚙️ Build APK</button>
+    <div id="status" class="status show info">Choose a project file to begin. The APK build service still needs to be connected.</div>
+  </section>
+  <div class="footer">TurboWarp APK Converter · Unofficial community tool · Not affiliated with TurboWarp</div>
+</div>
+<script>
+/*
+  BACKEND SETUP:
+  After deploying the Cloudflare Worker, replace the empty string below
+  with its HTTPS endpoint. The worker must accept multipart/form-data:
+  project, appName, packageId, orientation, fullscreen, allowNetwork,
+  appIcon (optional), extensions (JSON metadata), and extension files.
+*/
+const BUILD_API_URL = "";
+
+const $ = id => document.getElementById(id);
+let projectFile = null, iconFile = null;
+let extensionItems = [];
+
+function formatSize(n){return n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(1)+" MB"}
+function setStatus(message,type="info"){const s=$("status");s.textContent=message;s.className="status show "+type}
+function renderProject(){
+  $("projectInfo").innerHTML="";
+  if(!projectFile){$("build").disabled=true;return}
+  const line=document.createElement("div");line.className="fileline";
+  const name=document.createElement("span");name.className="name";name.textContent="📄 "+projectFile.name;
+  const size=document.createElement("small");size.textContent=formatSize(projectFile.size);
+  const remove=document.createElement("button");remove.className="remove";remove.textContent="Remove";remove.onclick=()=>{projectFile=null;$("project").value="";renderProject();setStatus("Choose a project file to begin.")};
+  line.append(name,size,remove);$("projectInfo").append(line);$("build").disabled=false;
+}
+function setProject(file){
+  if(!file)return;
+  const ext=file.name.split(".").pop().toLowerCase();
+  if(!["html","htm","sb3"].includes(ext)){setStatus("Please choose an .html, .htm, or .sb3 file.","error");return}
+  if(file.size>250*1024*1024){setStatus("That file is larger than the 250 MB upload limit for this interface.","error");return}
+  projectFile=file;renderProject();setStatus("Project selected. Add app details and any required extensions.","ok");
+}
+$("projectDrop").onclick=()=>$("project").click();
+$("projectDrop").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("project").click()}};
+$("project").onchange=e=>setProject(e.target.files[0]);
+function wireDrop(zone,handler){zone.addEventListener("dragover",e=>{e.preventDefault();zone.classList.add("over")});zone.addEventListener("dragleave",()=>zone.classList.remove("over"));zone.addEventListener("drop",e=>{e.preventDefault();zone.classList.remove("over");handler(e.dataTransfer.files)})}
+wireDrop($("projectDrop"),files=>setProject(files[0]));
+$("extensionDrop").onclick=()=>$("extensions").click();
+$("extensionDrop").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("extensions").click()}};
+$("extensions").onchange=e=>addExtensionFiles(e.target.files);
+wireDrop($("extensionDrop"),addExtensionFiles);
+function addExtensionFiles(files){
+  for(const file of files){if(!file.name.toLowerCase().endsWith(".js")){setStatus("Only JavaScript .js extension files are accepted.","error");continue}
+    if(!extensionItems.some(x=>x.kind==="file"&&x.file.name===file.name&&x.file.size===file.size))extensionItems.push({kind:"file",file,name:file.name});
+  }renderExtensions();
+}
+$("addUrl").onclick=()=>{
+  const value=$("extensionUrl").value.trim();if(!value)return;
+  try{const u=new URL(value);if(u.protocol!=="https:")throw 0;extensionItems.push({kind:"url",url:u.href,name:u.pathname.split("/").pop()||u.hostname});$("extensionUrl").value="";renderExtensions()}
+  catch{setStatus("Enter a valid HTTPS URL for the extension.","error")}
+};
+function renderExtensions(){
+  const list=$("extensionList");list.innerHTML="";
+  if(!extensionItems.length){list.innerHTML='<div class="empty">No custom extensions added yet.</div>';return}
+  extensionItems.forEach((item,index)=>{const row=document.createElement("div");row.className="fileline";const name=document.createElement("span");name.className="name";name.textContent="🧩 "+item.name;const type=document.createElement("small");type.textContent=item.kind==="file"?formatSize(item.file.size):"HTTPS URL";const remove=document.createElement("button");remove.className="remove";remove.textContent="Remove";remove.onclick=()=>{extensionItems.splice(index,1);renderExtensions()};row.append(name,type,remove);list.append(row)});
+}
+$("appIcon").onchange=e=>{iconFile=e.target.files[0]||null;$("iconInfo").textContent=iconFile?"Selected: "+iconFile.name+" ("+formatSize(iconFile.size)+")":"";if(iconFile&&iconFile.size>10*1024*1024){iconFile=null;e.target.value="";$("iconInfo").textContent="Icon must be smaller than 10 MB."}};
+$("build").onclick=async()=>{
+  if(!projectFile){setStatus("Choose a project file first.","error");return}
+  const appName=$("appName").value.trim(),packageId=$("packageId").value.trim();
+  if(!appName){setStatus("Enter an app name.","error");return}
+  if(!/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/.test(packageId)){setStatus("Package identifier must look like com.example.mygame.","error");return}
+  if(!BUILD_API_URL){setStatus("The website interface is ready, but the APK build backend has not been connected yet. Next we will deploy the Cloudflare Worker and GitHub Actions builder; then this button will submit your project and return the APK.","info");return}
+  const data=new FormData();data.append("project",projectFile);data.append("appName",appName);data.append("packageId",packageId);data.append("orientation",$("orientation").value);data.append("fullscreen",$("fullscreen").value);data.append("allowNetwork",String($("allowNetwork").checked));
+  if(iconFile)data.append("appIcon",iconFile);
+  const metadata=[];
+  for(let i=0;i<extensionItems.length;i++){const item=extensionItems[i];if(item.kind==="file"){data.append("extension_"+i,item.file,item.file.name);metadata.push({kind:"file",field:"extension_"+i,name:item.name})}else metadata.push({kind:"url",url:item.url,name:item.name})}
+  data.append("extensions",JSON.stringify(metadata));
+  $("build").disabled=true;setStatus("Uploading project and starting Android build…");
+  try{const response=await fetch(BUILD_API_URL,{method:"POST",body:data});if(!response.ok)throw new Error("Build service returned HTTP "+response.status);const result=await response.json();if(result.downloadUrl){setStatus("Build complete. Your APK download is ready.","ok");const a=document.createElement("a");a.href=result.downloadUrl;a.textContent="Download APK";a.style.display="block";a.style.marginTop="10px";$("status").append(a)}else setStatus(result.message||"Build request received. Check the build status for your APK.","ok")}
+  catch(error){setStatus("Could not start the build: "+error.message,"error")}
+  finally{$("build").disabled=false}
+};
+</script>
+</body>
+</html>
